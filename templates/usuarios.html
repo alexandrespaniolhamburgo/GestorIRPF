@@ -1,0 +1,19 @@
+
+{% extends "base.html" %}
+{% block page_title %}Usuários{% endblock %}
+{% block page_subtitle %}Controle de acesso ao sistema{% endblock %}
+{% block content %}
+<div class="panel">
+    <div class="panel-head"><div><h3>Usuários cadastrados</h3><p>Cadastro e manutenção</p></div><a href="{{ url_for('usuario_novo') }}" class="btn primary">Novo usuário</a></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Ativo</th><th></th></tr></thead>
+            <tbody>
+            {% for u in usuarios %}
+            <tr><td>{{ u.nome }}</td><td>{{ u.email }}</td><td>{{ u.perfil }}</td><td>{{ 'Sim' if u.ativo else 'Não' }}</td><td><a class="table-action" href="{{ url_for('usuario_editar', user_id=u.id) }}">Editar</a></td></tr>
+            {% else %}<tr><td colspan="5">Nenhum usuário cadastrado.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

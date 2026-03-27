@@ -1,0 +1,42 @@
+
+{% extends "base.html" %}
+{% block page_title %}Clientes{% endblock %}
+{% block page_subtitle %}Cadastro, filtros e manutenção{% endblock %}
+{% block content %}
+<div class="panel">
+    <div class="panel-head">
+        <div><h3>Lista de clientes</h3><p>Base para as declarações de IR</p></div>
+        <div class="top-actions">
+            <a href="{{ url_for('clientes_importar') }}" class="btn secondary">Importar clientes</a>
+            <a href="{{ url_for('cliente_novo') }}" class="btn primary">Novo cliente</a>
+        </div>
+    </div>
+
+    <form method="get" class="filters">
+        <input type="text" name="q" value="{{ filtros.q }}" placeholder="Buscar por nome, CPF ou e-mail">
+        <select name="possui_procuracao">
+            <option value="">Procuração</option>
+            <option value="sim" {% if filtros.possui_procuracao == 'sim' %}selected{% endif %}>Com procuração</option>
+            <option value="nao" {% if filtros.possui_procuracao == 'nao' %}selected{% endif %}>Sem procuração</option>
+        </select>
+        <select name="acesso_gov_validado">
+            <option value="">GOV validado</option>
+            <option value="sim" {% if filtros.acesso_gov_validado == 'sim' %}selected{% endif %}>Validado</option>
+            <option value="nao" {% if filtros.acesso_gov_validado == 'nao' %}selected{% endif %}>Pendente</option>
+        </select>
+        <button class="btn secondary" type="submit">Filtrar</button>
+        <a class="btn secondary" href="{{ url_for('clientes') }}">Limpar</a>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Nome</th><th>CPF</th><th>Telefone</th><th>E-mail</th><th>Procuração</th><th>GOV.BR</th><th></th></tr></thead>
+            <tbody>
+            {% for c in clientes %}
+            <tr><td>{{ c.nome }}</td><td>{{ c.cpf }}</td><td>{{ c.telefone or '-' }}</td><td>{{ c.email or '-' }}</td><td>{{ 'Sim' if c.possui_procuracao else 'Não' }}</td><td>{{ 'Validado' if c.acesso_gov_validado else 'Pendente' }}</td><td><a class="table-action" href="{{ url_for('cliente_editar', cliente_id=c.id) }}">Editar</a></td></tr>
+            {% else %}<tr><td colspan="7">Nenhum cliente encontrado.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

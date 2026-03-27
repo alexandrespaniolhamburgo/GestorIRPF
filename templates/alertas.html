@@ -1,0 +1,25 @@
+
+{% extends "base.html" %}
+{% block page_title %}Alertas{% endblock %}
+{% block page_subtitle %}Procurações e parcelas que exigem atenção{% endblock %}
+{% block content %}
+<section class="dashboard-grid">
+    <div class="panel">
+        <div class="panel-head"><div><h3>Procurações</h3><p>Vencidas ou próximas do vencimento</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>CPF</th><th>Validade</th><th></th></tr></thead><tbody>
+        {% for c in procuracoes %}
+        <tr><td>{{ c.nome }}</td><td>{{ c.cpf }}</td><td>{{ c.validade_procuracao.strftime('%d/%m/%Y') if c.validade_procuracao else '-' }}</td><td><a class="table-action" href="{{ url_for('cliente_editar', cliente_id=c.id) }}">Editar</a></td></tr>
+        {% else %}<tr><td colspan="4">Nenhum alerta de procuração.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head"><div><h3>Parcelas do IR</h3><p>Vencidas ou vencendo em 7 dias</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Parcela</th><th>Vencimento</th><th>Valor</th><th></th></tr></thead><tbody>
+        {% for p in parcelas %}
+        <tr><td>{{ p.declaracao.cliente.nome }}</td><td>{{ p.numero }}/{{ p.total_parcelas }}</td><td>{{ p.data_vencimento.strftime('%d/%m/%Y') }}</td><td>R$ {{ "%.2f"|format(p.valor) }}</td><td><a class="table-action" href="{{ url_for('declaracao_editar', declaracao_id=p.declaracao.id) }}">Editar declaração</a></td></tr>
+        {% else %}<tr><td colspan="5">Nenhum alerta de parcela.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+</section>
+{% endblock %}

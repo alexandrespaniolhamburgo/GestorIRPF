@@ -1,0 +1,108 @@
+
+{% extends "base.html" %}
+{% block page_title %}Painel{% endblock %}
+{% block page_subtitle %}Resumo geral, financeiro e alertas{% endblock %}
+{% block content %}
+<div class="panel filter-panel">
+    <form method="get" class="dashboard-filter">
+        <label>Ano
+            <select name="ano">
+                <option value="">Todos</option>
+                {% for a in anos_disponiveis %}
+                <option value="{{ a }}" {% if ano == a|string %}selected{% endif %}>{{ a }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="btn secondary" type="submit">Aplicar</button>
+        <a class="btn secondary" href="{{ url_for('dashboard') }}">Limpar</a>
+    </form>
+</div>
+
+<section class="hero-grid">
+    <a class="metric-card gradient-1 clickable-card" href="{{ url_for('dashboard_clientes') }}">
+        <span class="metric-label">Clientes</span><strong>{{ total_clientes }}</strong><small>abrir cadastro</small>
+    </a>
+    <a class="metric-card gradient-2 clickable-card" href="{{ url_for('dashboard_em_andamento') }}">
+        <span class="metric-label">Em andamento</span><strong>{{ em_andamento }}</strong><small>abrir consulta</small>
+    </a>
+    <a class="metric-card gradient-3 clickable-card" href="{{ url_for('dashboard_ir_a_pagar') }}">
+        <span class="metric-label">IR a pagar</span><strong>R$ {{ "%.2f"|format(total_imposto) }}</strong><small>abrir consulta</small>
+    </a>
+    <a class="metric-card gradient-4 clickable-card" href="{{ url_for('dashboard_restituicao') }}">
+        <span class="metric-label">Restituição</span><strong>R$ {{ "%.2f"|format(total_restituicao) }}</strong><small>abrir consulta</small>
+    </a>
+</section>
+
+<section class="dashboard-grid">
+    <a class="panel large clickable-card panel-link" href="{{ url_for('dashboard_operacional', ano=ano) }}">
+        <div class="panel-head">
+            <div><h3>Painel operacional</h3><p>Quantidade de declarações por status</p></div>
+            <span class="panel-cta">Abrir consulta</span>
+        </div>
+        <canvas id="statusChart" height="140"></canvas>
+    </a>
+
+    <div class="panel side-highlight">
+        <div class="panel-head"><div><h3>Alertas ativos</h3><p>Pontos que exigem ação</p></div></div>
+        <a class="alert-chip warning clickable-card" href="{{ url_for('alertas') }}"><span>Procurações próximas do vencimento</span><strong>{{ alertas_proc }}</strong></a>
+        <a class="alert-chip danger clickable-card" href="{{ url_for('alertas') }}"><span>Parcelas a vencer / vencidas</span><strong>{{ alertas_parc }}</strong></a>
+        <a href="{{ url_for('alertas') }}" class="btn primary full">Ver alertas</a>
+    </div>
+
+    <div class="panel large">
+        <div class="panel-head"><div><h3>Dashboard financeiro</h3><p>Recebimentos, pendências e saldo fiscal</p></div></div>
+        <div class="money-row">
+            <a class="money-box clickable-card" href="{{ url_for('declaracoes') }}"><span>Valor cobrado</span><strong>R$ {{ "%.2f"|format(total_cobrado) }}</strong></a>
+            <a class="money-box clickable-card" href="{{ url_for('declaracoes', pagamento='pago') }}"><span>Recebido</span><strong>R$ {{ "%.2f"|format(total_pago) }}</strong></a>
+            <a class="money-box clickable-card" href="{{ url_for('declaracoes', pagamento='nao_pago') }}"><span>Pendente</span><strong>R$ {{ "%.2f"|format(total_pendente) }}</strong></a>
+            <a class="money-box clickable-card" href="{{ url_for('dashboard_operacional', ano=ano) }}"><span>Declarações</span><strong>{{ total_declaracoes }}</strong></a>
+        </div>
+        <canvas id="financeiroChart" height="120"></canvas>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head"><div><h3>Equipe</h3><p>Declarações por responsável</p></div></div>
+        <canvas id="responsavelChart" height="230"></canvas>
+    </div>
+
+    <div class="panel full">
+        <div class="panel-head"><div><h3>Últimas declarações</h3><p>Visão rápida da operação</p></div><a href="{{ url_for('declaracoes') }}" class="btn secondary">Abrir lista</a></div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Cliente</th><th>Ano</th><th>Status</th><th>Responsável</th><th>Pago</th><th>Pendente</th><th></th></tr></thead>
+                <tbody>
+                {% for d in ultimas %}
+                    <tr>
+                        <td>{{ d.cliente.nome }}</td>
+                        <td>{{ d.ano_exercicio }}</td>
+                        <td><span class="status-pill">{{ d.status }}</span></td>
+                        <td>{{ d.responsavel or "-" }}</td>
+                        <td>R$ {{ "%.2f"|format(d.valor_pago) }}</td>
+                        <td>R$ {{ "%.2f"|format(d.valor_pendente) }}</td>
+                        <td><a class="table-action" href="{{ url_for('declaracao_editar', declaracao_id=d.id) }}">Editar</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<script>
+new Chart(document.getElementById('statusChart'), {
+    type: 'bar',
+    data: { labels: {{ status_labels|tojson }}, datasets: [{ label: 'Declarações', data: {{ status_values|tojson }}, backgroundColor: ['#f59e0b','#ef4444','#3b82f6','#10b981','#8b5cf6'], borderRadius: 12 }] },
+    options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+new Chart(document.getElementById('financeiroChart'), {
+    type: 'bar',
+    data: { labels: {{ financeiro_labels|tojson }}, datasets: [{ label: 'Valores', data: {{ financeiro_values|tojson }}, backgroundColor: ['#10b981','#f97316','#ef4444','#8b5cf6'], borderRadius: 12 }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+});
+new Chart(document.getElementById('responsavelChart'), {
+    type: 'doughnut',
+    data: { labels: {{ responsavel_labels|tojson }}, datasets: [{ data: {{ responsavel_values|tojson }}, backgroundColor: ['#2563eb','#14b8a6','#f59e0b','#ec4899','#8b5cf6','#22c55e'] }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

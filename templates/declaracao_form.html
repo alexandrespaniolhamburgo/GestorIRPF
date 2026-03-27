@@ -1,0 +1,27 @@
+
+{% extends "base.html" %}
+{% block page_title %}{{ 'Editar declaração' if declaracao else 'Nova declaração' }}{% endblock %}
+{% block page_subtitle %}Cadastro do serviço de IR{% endblock %}
+{% block content %}
+<div class="panel">
+<form method="post" class="form-grid two">
+<label>Cliente<select name="cliente_id" required>{% for c in clientes %}<option value="{{ c.id }}" {% if declaracao and declaracao.cliente_id == c.id %}selected{% endif %}>{{ c.nome }} - {{ c.cpf }}</option>{% endfor %}</select></label>
+<label>Ano exercício<input type="number" name="ano_exercicio" value="{{ declaracao.ano_exercicio if declaracao else 2025 }}" required></label>
+<label>Data solicitação<input type="date" name="data_solicitacao" value="{{ declaracao.data_solicitacao.isoformat() if declaracao and declaracao.data_solicitacao else '' }}"></label>
+<label>Status<select name="status">{% for s in status_list %}<option value="{{ s }}" {% if declaracao and declaracao.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<label>Responsável<input type="text" name="responsavel" value="{{ declaracao.responsavel if declaracao else '' }}"></label>
+<label>Forma de pagamento<input type="text" name="forma_pagamento" value="{{ declaracao.forma_pagamento if declaracao else '' }}"></label>
+<label>Valor cobrado<input type="number" step="0.01" name="valor_cobrado" value="{{ declaracao.valor_cobrado if declaracao else 0 }}"></label>
+<label>Valor pago<input type="number" step="0.01" name="valor_pago" value="{{ declaracao.valor_pago if declaracao else 0 }}"></label>
+<label>Data pagamento<input type="date" name="data_pagamento" value="{{ declaracao.data_pagamento.isoformat() if declaracao and declaracao.data_pagamento else '' }}"></label>
+<label>Resultado<select name="resultado">{% for r in resultados %}<option value="{{ r }}" {% if declaracao and declaracao.resultado == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+<label>Valor do imposto a pagar<input type="number" step="0.01" name="valor_imposto_pagar" value="{{ declaracao.valor_imposto_pagar if declaracao else 0 }}"></label>
+<label>Valor da restituição<input type="number" step="0.01" name="valor_restituicao" value="{{ declaracao.valor_restituicao if declaracao else 0 }}"></label>
+<label>Qtd. parcelas do imposto<input type="number" name="qtd_parcelas_imposto" value="{{ declaracao.qtd_parcelas_imposto if declaracao else 0 }}"></label>
+<label class="span-2">Checklist de documentos<textarea name="checklist_documentos" rows="3">{{ declaracao.checklist_documentos if declaracao else '' }}</textarea></label>
+<label class="span-2">Observações internas<textarea name="obs_internas" rows="3">{{ declaracao.obs_internas if declaracao else '' }}</textarea></label>
+<label class="span-2">Observações financeiras<textarea name="obs_financeiras" rows="3">{{ declaracao.obs_financeiras if declaracao else '' }}</textarea></label>
+<div class="span-2"><button class="btn primary" type="submit">{{ 'Salvar alterações' if declaracao else 'Salvar declaração' }}</button></div>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+{% block page_title %}Relatórios{% endblock %}
+{% block page_subtitle %}Impressão e saída de dados{% endblock %}
+{% block content %}
+<div class="dashboard-grid">
+    <div class="panel">
+        <div class="panel-head"><div><h3>Exportações</h3><p>Baixe sua base em Excel</p></div></div>
+        <div class="stack">
+            <a class="btn secondary full" href="{{ url_for('export_clientes') }}">Exportar clientes em XLSX</a>
+            <a class="btn secondary full" href="{{ url_for('export_declaracoes') }}">Exportar declarações em XLSX</a>
+            <a class="btn primary full" href="{{ url_for('relatorio_pdf') }}">Baixar relatório PDF</a>
+        </div>
+    </div>
+
+    <div class="panel full">
+        <div class="panel-head"><div><h3>Prévia do relatório</h3><p>Últimas declarações incluídas no PDF</p></div></div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Cliente</th><th>Ano</th><th>Status</th><th>Pago</th><th>Pendente</th></tr></thead>
+                <tbody>
+                {% for d in declaracoes %}
+                <tr><td>{{ d.cliente.nome }}</td><td>{{ d.ano_exercicio }}</td><td>{{ d.status }}</td><td>R$ {{ "%.2f"|format(d.valor_pago) }}</td><td>R$ {{ "%.2f"|format(d.valor_pendente) }}</td></tr>
+                {% else %}<tr><td colspan="5">Sem dados para exibir.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

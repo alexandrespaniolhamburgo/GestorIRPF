@@ -1,0 +1,35 @@
+
+{% extends "base.html" %}
+{% block page_title %}Declarações{% endblock %}
+{% block page_subtitle %}Controle operacional e financeiro{% endblock %}
+{% block content %}
+<div class="panel">
+    <div class="panel-head"><div><h3>{{ filtro_titulo or 'Lista de declarações' }}</h3><p>Serviços em acompanhamento</p></div><a href="{{ url_for('declaracao_nova') }}" class="btn primary">Nova declaração</a></div>
+    {% if not filtro_titulo %}
+    <form method="get" class="filters decl-filters">
+        <input type="text" name="q" value="{{ filtros.q }}" placeholder="Buscar por nome ou CPF">
+        <input type="text" name="ano" value="{{ filtros.ano }}" placeholder="Ano exercício">
+        <select name="status"><option value="">Status</option>{% for s in status_list %}<option value="{{ s }}" {% if filtros.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <input type="text" name="responsavel" value="{{ filtros.responsavel }}" placeholder="Responsável">
+        <select name="pagamento">
+            <option value="">Pagamento</option>
+            <option value="nao_pago" {% if filtros.pagamento == 'nao_pago' %}selected{% endif %}>Não pago</option>
+            <option value="parcial" {% if filtros.pagamento == 'parcial' %}selected{% endif %}>Parcial</option>
+            <option value="pago" {% if filtros.pagamento == 'pago' %}selected{% endif %}>Pago</option>
+        </select>
+        <button class="btn secondary" type="submit">Filtrar</button>
+        <a class="btn secondary" href="{{ url_for('declaracoes') }}">Limpar</a>
+    </form>
+    {% endif %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Cliente</th><th>Ano</th><th>Status</th><th>Responsável</th><th>Cobrado</th><th>Pago</th><th>Pendente</th><th></th></tr></thead>
+            <tbody>
+            {% for d in declaracoes %}
+            <tr><td>{{ d.cliente.nome }}</td><td>{{ d.ano_exercicio }}</td><td><span class="status-pill">{{ d.status }}</span></td><td>{{ d.responsavel or '-' }}</td><td>R$ {{ "%.2f"|format(d.valor_cobrado) }}</td><td>R$ {{ "%.2f"|format(d.valor_pago) }}</td><td>R$ {{ "%.2f"|format(d.valor_pendente) }}</td><td><a class="table-action" href="{{ url_for('declaracao_editar', declaracao_id=d.id) }}">Editar</a></td></tr>
+            {% else %}<tr><td colspan="8">Nenhuma declaração encontrada.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

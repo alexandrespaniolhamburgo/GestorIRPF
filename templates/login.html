@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Gestor de IRPF</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+    <div class="login-shell">
+        <div class="login-card">
+            <div class="brand-card login-brand-card">
+                <img src="{{ url_for('static', filename='logo-hamburgo.png') }}" alt="Hamburgo" class="brand-logo login-logo">
+                <div class="brand-company">Hamburgo Assessoria Contábil</div>
+                <div class="brand-system">Gestor de IRPF</div>
+            </div>
+
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}{% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}{% endif %}
+            {% endwith %}
+
+            <form method="post" action="{{ url_for('do_login') }}" class="form-grid">
+                <label>E-mail
+                    <input type="email" name="email" placeholder="admin@exemplo.com" required>
+                </label>
+                <label>Senha
+                    <input type="password" name="senha" placeholder="********" required>
+                </label>
+                <button class="btn primary full" type="submit">Entrar</button>
+            </form>
+
+            <div class="login-tip">
+                Primeiro acesso: <strong>admin@exemplo.com</strong> / <strong>admin123</strong><br>
+                Inicialize em <code>/init-db</code>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

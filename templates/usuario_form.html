@@ -1,0 +1,24 @@
+
+{% extends "base.html" %}
+{% block page_title %}{{ 'Editar usuário' if usuario else 'Novo usuário' }}{% endblock %}
+{% block page_subtitle %}Controle de acesso{% endblock %}
+{% block content %}
+<div class="panel">
+<form method="post" class="form-grid two">
+<label>Nome<input type="text" name="nome" value="{{ usuario.nome if usuario else '' }}" required></label>
+<label>E-mail<input type="email" name="email" value="{{ usuario.email if usuario else '' }}" required></label>
+<label>Perfil
+    <select name="perfil">
+        <option value="admin" {% if usuario and usuario.perfil == 'admin' %}selected{% endif %}>admin</option>
+        <option value="operacional" {% if usuario and usuario.perfil == 'operacional' %}selected{% endif %}>operacional</option>
+        <option value="consulta" {% if usuario and usuario.perfil == 'consulta' %}selected{% endif %}>consulta</option>
+    </select>
+</label>
+<label>Senha{% if usuario %} (preencha só se quiser alterar){% endif %}
+    <input type="password" name="senha" {% if not usuario %}required{% endif %}>
+</label>
+<label class="inline-check"><input type="checkbox" name="ativo" {% if not usuario or usuario.ativo %}checked{% endif %}> Usuário ativo</label>
+<div class="span-2"><button class="btn primary" type="submit">{{ 'Salvar alterações' if usuario else 'Salvar usuário' }}</button></div>
+</form>
+</div>
+{% endblock %}

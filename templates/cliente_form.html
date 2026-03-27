@@ -1,0 +1,21 @@
+
+{% extends "base.html" %}
+{% block page_title %}{{ 'Editar cliente' if cliente else 'Novo cliente' }}{% endblock %}
+{% block page_subtitle %}Cadastro inicial{% endblock %}
+{% block content %}
+<div class="panel">
+<form method="post" class="form-grid two">
+<label>Nome completo<input type="text" name="nome" value="{{ cliente.nome if cliente else '' }}" required></label>
+<label>CPF<input type="text" name="cpf" value="{{ cliente.cpf if cliente else '' }}" required></label>
+<label>Telefone<input type="text" name="telefone" value="{{ cliente.telefone if cliente else '' }}"></label>
+<label>E-mail<input type="email" name="email" value="{{ cliente.email if cliente else '' }}"></label>
+<label class="inline-check"><input type="checkbox" name="possui_procuracao" {% if cliente and cliente.possui_procuracao %}checked{% endif %}> Possui procuração</label>
+<label>Validade da procuração<input type="date" name="validade_procuracao" value="{{ cliente.validade_procuracao.isoformat() if cliente and cliente.validade_procuracao else '' }}"></label>
+<label class="inline-check"><input type="checkbox" name="possui_gov" {% if cliente and cliente.possui_gov %}checked{% endif %}> Possui conta GOV.BR</label>
+<label class="inline-check"><input type="checkbox" name="acesso_gov_validado" {% if cliente and cliente.acesso_gov_validado %}checked{% endif %}> Acesso validado</label>
+<label class="span-2">Observações<textarea name="observacoes" rows="3">{{ cliente.observacoes if cliente else '' }}</textarea></label>
+<label class="span-2">Observações acesso GOV.BR<textarea name="obs_acesso_gov" rows="3">{{ cliente.obs_acesso_gov if cliente else '' }}</textarea></label>
+<div class="span-2"><button class="btn primary" type="submit">{{ 'Salvar alterações' if cliente else 'Salvar cliente' }}</button></div>
+</form>
+</div>
+{% endblock %}

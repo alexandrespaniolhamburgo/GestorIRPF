@@ -1,0 +1,21 @@
+
+{% extends "base.html" %}
+{% block page_title %}Importar clientes{% endblock %}
+{% block page_subtitle %}Carga em massa via XLSX ou CSV{% endblock %}
+{% block content %}
+<div class="panel">
+    <div class="panel-head">
+        <div><h3>Importação de clientes</h3><p>Atualiza clientes existentes pelo CPF e insere novos cadastros</p></div>
+        <a href="{{ url_for('clientes_modelo_importacao') }}" class="btn secondary">Baixar modelo</a>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="form-grid">
+        <label>Arquivo
+            <input type="file" name="arquivo" accept=".xlsx,.xls,.csv" required>
+        </label>
+        <button class="btn primary" type="submit">Importar</button>
+    </form>
+    <div class="import-help">
+        Colunas aceitas: Nome, CPF, Telefone, Email, Possui_Procuracao, Validade_Procuracao, Possui_GOV, Acesso_GOV_Validado, Obs_Acesso_GOV, Observacoes.
+    </div>
+</div>
+{% endblock %}
